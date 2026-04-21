@@ -1,0 +1,157 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Agent {
+  id: String!
+  name: String!
+  description: String!
+  capabilities: [String!]!
+  module: String
+  moduleId: String
+  agentType: String
+  tools: [String!]
+}
+
+type Module {
+  id: String!
+  name: String!
+  agentCount: Float!
+}
+
+type AgentResponse {
+  agentId: String!
+  agentName: String!
+  module: String
+  response: String!
+  timestamp: String!
+  context: String
+}
+
+type AgentsByType {
+  csrd: [Agent!]
+  finance: [Agent!]
+  softdev: [Agent!]
+  model: [Agent!]
+  education: [Agent!]
+  hr: [Agent!]
+  healthcare: [Agent!]
+  marketing: [Agent!]
+  realestate: [Agent!]
+}
+
+type AgentModelInfo {
+  provider: String!
+  modelId: String!
+  name: String!
+}
+
+type AgentCapabilities {
+  hasMemory: Boolean!
+  hasStorage: Boolean!
+  hasKnowledge: Boolean!
+  hasLearning: Boolean!
+  hasTools: Boolean!
+  memoryType: String
+  storageType: String
+  knowledgeType: String
+  learningType: String
+  modelInfo: AgentModelInfo
+}
+
+type AgentStoreTool {
+  name: String!
+  description: String
+  code: String
+  sampleData: String
+}
+
+type AgentStoreAgent {
+  agentId: String!
+  name: String!
+  description: String!
+  moduleId: String!
+  moduleName: String!
+  instructions: String
+  tools: [AgentStoreTool!]
+  agentType: String!
+  type: String!
+  teamMembers: [String!]
+  sampleData: String
+  sampleQuery: String
+  capabilities: AgentCapabilities
+}
+
+type AgentStoreModule {
+  moduleId: String!
+  name: String!
+  description: String
+  agents: [AgentStoreAgent!]!
+  agentType: String!
+}
+
+type AgentStoreCategory {
+  id: String!
+  name: String!
+  description: String!
+  agentTypes: [String!]!
+  modules: [AgentStoreModule!]!
+}
+
+type AgentStoreData {
+  categories: [AgentStoreCategory!]!
+}
+
+type AgentStoreStats {
+  totalAgents: Int!
+  totalCategories: Int!
+  totalModules: Int!
+}
+
+type Query {
+  listAllAgents: AgentsByType!
+  listAgents(agentType: String!, moduleId: String): [Agent!]!
+  listModules(agentType: String!): [Module!]!
+  ping(agentType: String!): String!
+
+  """Get all agent store data with live agents from microservices"""
+  agentStore: AgentStoreData!
+
+  """Get agent store statistics"""
+  agentStoreStats: AgentStoreStats!
+
+  """Get agents filtered by category"""
+  agentsByCategory(categoryId: String!): [AgentStoreAgent!]!
+
+  """Get agents filtered by module"""
+  agentsByModule(moduleId: String!): [AgentStoreAgent!]!
+
+  """Get a specific agent by ID"""
+  agentById(agentId: String!): AgentStoreAgent
+
+  """Get a specific agent by name"""
+  agentByName(name: String!): AgentStoreAgent
+
+  """Get all available categories"""
+  agentStoreCategories: [AgentStoreCategory!]!
+}
+
+type Mutation {
+  chatWithAgent(input: ChatInput!): AgentResponse!
+}
+
+input ChatInput {
+  agentType: String!
+  message: String!
+  agentId: String
+  moduleId: String
+  context: String
+  mistralApiKey: String
+  openaiApiKey: String
+  anthropicApiKey: String
+  apiKey: String
+  modelId: String
+  modelProvider: String
+  knowledgeFilePath: String
+  contextFilePath: String
+}

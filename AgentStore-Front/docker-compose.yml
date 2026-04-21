@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # NGINX - Reverse Proxy & SSL Termination
+  # ============================================
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: nginx-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - frontend-network
+    depends_on:
+      - frontend
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ============================================
+  # FRONTEND - Next.js Application
+  # ============================================
+  frontend:
+    build:
+      context: ./AgentStore
+      dockerfile: Dockerfile
+      network: host
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost/api
+        NEXT_PUBLIC_GRAPHQL_URL: http://localhost/graphql
+        INTERNAL_GRAPHQL_URL: http://host.docker.internal:4000/graphql
+    container_name: frontend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      # Public URLs (for client-side)
+      - NEXT_PUBLIC_API_URL=http://localhost/api
+      - NEXT_PUBLIC_GRAPHQL_URL=http://localhost/graphql
+      # Internal URLs (for server-side rendering - gateway exposed on host port 4000)
+      - INTERNAL_API_URL=http://host.docker.internal:4000/api
+      - INTERNAL_GRAPHQL_URL=http://host.docker.internal:4000/graphql
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - frontend-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  frontend-network:
+    driver: bridge

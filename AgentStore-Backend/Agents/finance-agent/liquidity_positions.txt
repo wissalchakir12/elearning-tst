@@ -1,0 +1,1 @@
+{"Assets":{"Cash":500000,"Securities":800000,"Loans":1200000},"Liabilities":{"Deposits":1300000,"Borrowings":1000000}

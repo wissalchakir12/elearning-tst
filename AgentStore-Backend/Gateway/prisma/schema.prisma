@@ -1,0 +1,424 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  LEARNER
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum LessonResourceType {
+  EXTERNAL_LINK
+}
+
+enum LessonResourceOpenMode {
+  NEW_TAB
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(LEARNER)
+  fullName     String?
+  /// R2 object key for user avatar (private; display via presigned GET).
+  avatarStorageKey String?
+  avatarMimeType   String?
+  avatarSizeBytes  Int?
+  avatarUpdatedAt  DateTime?
+  /// Increments to invalidate all existing sessions (“logout everywhere”).
+  sessionVersion Int @default(0)
+  /// When false, the learner cannot sign in or use authenticated learning APIs.
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  lessonPdfReads LessonPdfRead[]
+  lessonResourceClicks LessonResourceClick[]
+  courseCertificates CourseCertificate[]
+  courseBookmarks CourseBookmark[]
+
+  @@index([role])
+}
+
+model Course {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  /// @deprecated Old approach (would store a public URL). Prefer R2 private image fields below.
+  imageUrl    String?
+  /// R2 object key for the course thumbnail/image (private; use presigned GET to display).
+  imageStorageKey String?
+  imageMimeType   String?
+  imageSizeBytes  Int?
+  imageUpdatedAt  DateTime?
+  level       CourseLevel @default(BEGINNER)
+  objectives  String[]    @default([])
+  tags        String[]    @default([])
+  /// Optional estimated duration in minutes.
+  estimatedDurationMinutes Int?
+  /// Sequential order for gradual access control (0 = no ordering constraint).
+  /// Students must achieve ≥80% average quiz score on the course with order N-1
+  /// before accessing lessons of the course with order N (when N > 0).
+  order       Int         @default(0)
+  createdAt   DateTime @default(now())
+  modules     Module[]
+
+  completions CourseCompletion[]
+  certificates CourseCertificate[]
+  bookmarks CourseBookmark[]
+}
+
+model Module {
+  id        String   @id @default(uuid())
+  title     String
+  courseId  String
+  order     Int
+  createdAt DateTime @default(now())
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+
+  @@index([courseId])
+}
+
+model Lesson {
+  id              String    @id @default(uuid())
+  title           String
+  moduleId        String
+  /// Stable ordering within a module (recommended for navigation).
+  order           Int       @default(0)
+  /// Parsed YouTube video id; used for `/embed/{id}`.
+  youtubeVideoId  String?
+  /// Raw URL from admin (traceability); optional if only id is stored.
+  youtubeUrl      String?
+  /// When learner reaches this time (seconds), video activity counts as done.
+  videoCompletionAtSeconds Int?
+  createdAt       DateTime  @default(now())
+  module          Module    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress        Progress[]
+  quiz            Quiz?
+  notes           Note[]
+  bookmarks       Bookmark[]
+  chapters        LessonChapter[]
+  markers         LessonMarker[]
+  events          LearningEvent[]
+  quizAttempts    QuizAttempt[]
+  quizProgress    LessonQuizProgress[]
+  pdfDocuments    LessonPdfDocument[]
+  resources       LessonResource[]
+
+  @@index([moduleId])
+  @@index([moduleId, order])
+}
+
+/// PDF attachments for a lesson (R2 object key only; no public URL stored).
+model LessonPdfDocument {
+  id         String   @id @default(uuid())
+  lessonId   String
+  storageKey String   @unique
+  title      String
+  mimeType   String   @default("application/pdf")
+  sizeBytes  Int
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  reads  LessonPdfRead[]
+
+  @@index([lessonId, sortOrder])
+}
+
+/// Learner has opened/marked a lesson PDF as read (required for lesson completion when PDFs exist).
+model LessonPdfRead {
+  id         String   @id @default(uuid())
+  userId     String
+  documentId String
+  createdAt  DateTime @default(now())
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document LessonPdfDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, documentId])
+  @@index([userId])
+  @@index([documentId])
+}
+
+/// Lesson resources (starting with external links).
+model LessonResource {
+  id        String   @id @default(uuid())
+  lessonId  String
+  type      LessonResourceType
+  title     String
+  url       String
+  openMode  LessonResourceOpenMode @default(NEW_TAB)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  clicks LessonResourceClick[]
+
+  @@index([lessonId, sortOrder])
+  @@index([lessonId, type])
+}
+
+/// Learner has clicked/opened a lesson resource (counts toward completion for external links).
+model LessonResourceClick {
+  id         String   @id @default(uuid())
+  userId     String
+  resourceId String
+  createdAt  DateTime @default(now())
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resource LessonResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, resourceId])
+  @@index([userId])
+  @@index([resourceId])
+}
+
+model Progress {
+  id              String   @id @default(uuid())
+  lessonId        String
+  userId          String
+  /// Normalized progress value between 0 and 1.
+  progressPercent Float
+  lastPosition    Float
+  isCompleted     Boolean  @default(false)
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  lesson          Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+}
+
+model Quiz {
+  id        String     @id @default(uuid())
+  lessonId  String     @unique
+  createdAt DateTime   @default(now())
+  lesson    Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questions Question[]
+  attempts  QuizAttempt[]
+  lessonQuizProgress LessonQuizProgress[]
+
+  @@index([lessonId])
+}
+
+/// Per-user quiz summary for a lesson: sticky pass, best score, attempt stats (session user only).
+model LessonQuizProgress {
+  id            String   @id @default(uuid())
+  userId        String
+  lessonId      String
+  quizId        String
+  /// Sticky: once true (any attempt ≥ pass threshold), stays true.
+  passed        Boolean  @default(false)
+  /// Highest score seen 0..1
+  bestScore     Float    @default(0)
+  attemptCount  Int      @default(0)
+  lastAttemptAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+}
+
+model Question {
+  id            String   @id @default(uuid())
+  quizId        String
+  questionText  String
+  correctAnswer String
+  /// Optional explanation shown after submit (for detailed feedback).
+  explanation   String?
+  /// Optional answer choices payload: { choices: [{ id: 'A'|'B'|'C'|'D', text: string }, ...] }
+  answerChoices Json?
+  createdAt     DateTime @default(now())
+  quiz          Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+}
+
+/// Course completion (for certificates/badges and dashboards).
+model CourseCompletion {
+  id         String   @id @default(uuid())
+  userId     String
+  courseId   String
+  completedAt DateTime @default(now())
+
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@index([userId])
+}
+
+/// Issued PDF completion certificate (private object in R2; verification via public code).
+model CourseCertificate {
+  id               String    @id @default(uuid())
+  userId           String
+  courseId         String
+  /// Opaque token for public verification URL (not guessable).
+  verificationCode String    @unique
+  storageKey       String    @unique
+  pdfMimeType      String    @default("application/pdf")
+  pdfSizeBytes     Int
+  issuedAt         DateTime  @default(now())
+  revokedAt        DateTime?
+  revokeReason     String?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@index([userId])
+}
+
+/// Timestamped notes taken during a lesson.
+model Note {
+  id         String   @id @default(uuid())
+  userId     String
+  lessonId   String
+  timeSeconds Int
+  content    String
+  createdAt  DateTime @default(now())
+
+  lesson     Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@index([userId])
+}
+
+/// Saved/favorited lessons.
+model Bookmark {
+  id        String   @id @default(uuid())
+  userId    String
+  lessonId  String
+  createdAt DateTime @default(now())
+
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+  @@index([userId])
+}
+
+/// Learner has saved/favorited a course.
+model CourseBookmark {
+  id        String   @id @default(uuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+/// Chapters for a lesson (seek points).
+model LessonChapter {
+  id          String   @id @default(uuid())
+  lessonId    String
+  title       String
+  startSeconds Int
+  createdAt   DateTime @default(now())
+
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@index([lessonId, startSeconds])
+}
+
+/// Timeline markers (e.g. quiz start, key moments).
+model LessonMarker {
+  id          String   @id @default(uuid())
+  lessonId    String
+  type        String
+  startSeconds Int
+  createdAt   DateTime @default(now())
+
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@index([lessonId, startSeconds])
+}
+
+/// Learning events for analytics ("started_lesson", "completed_lesson", etc.).
+model LearningEvent {
+  id        String   @id @default(uuid())
+  type      String
+  userId    String?
+  courseId  String?
+  moduleId  String?
+  lessonId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([type])
+  @@index([userId])
+  @@index([courseId])
+  @@index([moduleId])
+  @@index([lessonId])
+}
+
+/// Quiz attempts (for best score, retries, history).
+model QuizAttempt {
+  id        String   @id @default(uuid())
+  userId    String
+  lessonId  String
+  quizId    String
+  /// Score from 0..1
+  score     Float
+  correct   Int
+  total     Int
+  /// Raw answers payload (questionId -> answer)
+  answers   Json
+  /// The variant used for this attempt (question order + answer order).
+  variant   Json?
+  createdAt DateTime @default(now())
+
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([lessonId])
+  @@index([quizId])
+}
+
+/// In-progress quiz attempt session (for stable randomization and retries).
+model QuizAttemptSession {
+  id        String   @id
+  userId    String
+  lessonId  String
+  quizId    String
+  mode      String
+  /// Variant payload: { questionOrder: string[], choiceOrderByQuestion: Record<string, string[]> }
+  variant   Json
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([lessonId])
+  @@index([quizId])
+  @@index([userId, lessonId])
+}

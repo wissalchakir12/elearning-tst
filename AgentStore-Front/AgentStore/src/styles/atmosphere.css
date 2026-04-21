@@ -1,0 +1,146 @@
+/* SVG noise (data URI) — subtle film grain */
+:root {
+  --noise-opacity: 0.045;
+}
+.dark {
+  --noise-opacity: 0.08;
+}
+
+.app-atmosphere {
+  position: relative;
+  isolation: isolate;
+  background-color: hsl(var(--color-bg));
+  background-image:
+    radial-gradient(120% 80% at 0% -10%, hsl(var(--mesh-1) / 0.85), transparent 55%),
+    radial-gradient(90% 70% at 100% 0%, hsl(var(--mesh-2) / 0.7), transparent 50%),
+    radial-gradient(70% 50% at 50% 100%, hsl(var(--mesh-3) / 0.5), transparent 45%);
+}
+
+.app-atmosphere::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--noise-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Content stacks above grain via normal stacking; fixed chrome uses its own z-index */
+
+/* Hero: slow drifting gradient (respects reduced motion via media) */
+@keyframes luxe-gradient-shift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(2%, -1%) scale(1.03);
+    opacity: 0.75;
+  }
+}
+
+.hero-aurora {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 70%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 0%,
+    hsl(var(--color-primary-soft) / 0.95) 0%,
+    hsl(var(--mesh-2) / 0.35) 45%,
+    transparent 70%
+  );
+  filter: blur(40px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-aurora {
+    animation: luxe-gradient-shift 18s ease-in-out infinite;
+  }
+}
+
+/* Decorative blob */
+.blob-soft {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.dark .blob-soft {
+  opacity: 0.22;
+}
+
+/* Section wave divider */
+.section-wave-top {
+  position: relative;
+}
+.section-wave-top::before {
+  content: "";
+  display: block;
+  height: 3rem;
+  margin-top: -1px;
+  background: hsl(var(--color-bg));
+  clip-path: polygon(0 100%, 0 35%, 12% 55%, 28% 22%, 44% 48%, 60% 18%, 76% 42%, 92% 28%, 100% 50%, 100% 100%);
+}
+
+/* Glass card utility */
+.glass-panel {
+  background: hsl(var(--color-surface-glass));
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  border: 1px solid hsl(var(--color-border) / 0.65);
+  box-shadow:
+    0 1px 0 hsl(0 0% 100% / 0.06) inset,
+    0 24px 48px -24px hsl(var(--shadow-soft) / 0.25);
+}
+.dark .glass-panel {
+  box-shadow:
+    0 1px 0 hsl(0 0% 100% / 0.04) inset,
+    0 24px 48px -20px hsl(0 0% 0% / 0.45);
+}
+
+/* Button shimmer (no motion when reduced) */
+@keyframes btn-shimmer {
+  0% {
+    background-position: 120% 50%;
+  }
+  100% {
+    background-position: -20% 50%;
+  }
+}
+
+.btn-luxe-primary {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--motion-duration-fast) ease, box-shadow var(--motion-duration-fast) ease;
+}
+.btn-luxe-primary:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn-luxe-primary:hover {
+    box-shadow: 0 0 0 1px hsl(var(--color-glow) / 0.35), 0 12px 32px -8px hsl(var(--color-primary) / 0.45);
+  }
+  .btn-luxe-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      hsl(0 0% 100% / 0.18) 50%,
+      transparent 60%
+    );
+    background-size: 200% 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .btn-luxe-primary:hover::after {
+    opacity: 1;
+    animation: btn-shimmer 1.2s ease forwards;
+  }
+}

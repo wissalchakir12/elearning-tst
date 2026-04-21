@@ -1,0 +1,63 @@
+{
+  "scenario": "Rising Interest Rate Environment",
+  "description": "Testing balance sheet sensitivity to +200bps rate shock",
+  "assets": [
+    {
+      "type": "Variable Rate Loans",
+      "amount": 50000000,
+      "maturity": "1-2Y",
+      "rate": 0.055,
+      "maturity_years": 1.5,
+      "repricing": "quarterly"
+    },
+    {
+      "type": "Fixed Rate Mortgages",
+      "amount": 100000000,
+      "maturity": "5Y+",
+      "rate": 0.045,
+      "maturity_years": 20,
+      "repricing": "maturity"
+    },
+    {
+      "type": "Government Bonds",
+      "amount": 30000000,
+      "maturity": "2-5Y",
+      "rate": 0.035,
+      "maturity_years": 3,
+      "repricing": "maturity"
+    }
+  ],
+  "liabilities": [
+    {
+      "type": "Floating Rate Deposits",
+      "amount": 60000000,
+      "maturity": "0-1M",
+      "rate": 0.02,
+      "maturity_years": 0.08,
+      "repricing": "monthly"
+    },
+    {
+      "type": "Fixed Rate CDs",
+      "amount": 40000000,
+      "maturity": "1-2Y",
+      "rate": 0.03,
+      "maturity_years": 1,
+      "repricing": "maturity"
+    },
+    {
+      "type": "Institutional Borrowings",
+      "amount": 50000000,
+      "maturity": "2-5Y",
+      "rate": 0.04,
+      "maturity_years": 3,
+      "repricing": "quarterly"
+    }
+  ],
+  "shock_scenarios": [-200, -100, 0, 100, 200, 300],
+  "analysis_period": "12_months",
+  "stress_test": {
+    "immediate_shock": 200,
+    "gradual_shock": 50,
+    "parallel_shift": true
+  }
+}

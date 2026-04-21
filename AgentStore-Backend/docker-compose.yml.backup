@@ -1,0 +1,385 @@
+version: '3.8'
+
+services:
+  model-agent:
+    build:
+      context: ./Agents/model-agent
+      dockerfile: Dockerfile
+    container_name: model-agent
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/model-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://model_user:model_pass@postgres_model:5432/model_db
+    depends_on:
+      - rabbitmq
+      - postgres_model
+    restart: unless-stopped
+    networks:
+      - agent-network
+
+  finance-agent:
+    build:
+      context: ./Agents/finance-agent
+      dockerfile: Dockerfile
+    container_name: finance-agent
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/finance-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - EXA_API_KEY=${EXA_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://finance_user:finance_pass@postgres_finance:5432/finance_db
+    depends_on:
+      - rabbitmq
+      - postgres_finance
+    restart: unless-stopped
+    networks:
+      - agent-network
+
+  postgres_model:
+    image: pgvector/pgvector:pg15
+    container_name: postgres_model
+    environment:
+      - POSTGRES_USER=model_user
+      - POSTGRES_PASSWORD=model_pass
+      - POSTGRES_DB=model_db
+    volumes:
+      - postgres_model_data:/var/lib/postgresql/data
+    ports:
+      - "5443:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U model_user -d model_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres_finance:
+    image: pgvector/pgvector:pg15
+    container_name: postgres_finance
+    environment:
+      - POSTGRES_USER=finance_user
+      - POSTGRES_PASSWORD=finance_pass
+      - POSTGRES_DB=finance_db
+    volumes:
+      - postgres_finance_data:/var/lib/postgresql/data
+    ports:
+      - "5442:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance_user -d finance_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  education-agent:
+    build:
+      context: ./Agents/education-agent
+      dockerfile: Dockerfile
+    container_name: education-agent
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/education-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - POSTGRES_URL=postgresql://education_user:education_pass@postgres_education:5432/education_db
+    depends_on:
+      - rabbitmq
+      - postgres_education
+    restart: unless-stopped
+    networks:
+      - agent-network
+
+  postgres_education:
+    image: pgvector/pgvector:pg16
+    container_name: postgres_education
+    environment:
+      - POSTGRES_USER=education_user
+      - POSTGRES_PASSWORD=education_pass
+      - POSTGRES_DB=education_db
+    volumes:
+      - postgres_education_data:/var/lib/postgresql/data
+    ports:
+      - "5436:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+
+  hr-agent:
+    build:
+      context: ./Agents/hr-agent
+      dockerfile: Dockerfile
+    container_name: hr-agent
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/hr-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - POSTGRES_URL=postgresql://hr_user:hr_pass@postgres_hr:5432/hr_db
+    depends_on:
+      - rabbitmq
+      - postgres_hr
+    restart: unless-stopped
+    networks:
+      - agent-network
+
+  postgres_hr:
+    image: pgvector/pgvector:pg16
+    container_name: postgres_hr
+    environment:
+      - POSTGRES_USER=hr_user
+      - POSTGRES_PASSWORD=hr_pass
+      - POSTGRES_DB=hr_db
+    volumes:
+      - postgres_hr_data:/var/lib/postgresql/data
+    ports:
+      - "5437:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+
+  healthcare-agent:
+    build:
+      context: ./Agents/healthcare-agent
+      dockerfile: Dockerfile
+    container_name: healthcare-agent
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/healthcare-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - POSTGRES_URL=postgresql://healthcare_user:healthcare_pass@postgres_healthcare:5432/healthcare_db
+    depends_on:
+      - rabbitmq
+      - postgres_healthcare
+    restart: unless-stopped
+    networks:
+      - agent-network
+
+  postgres_healthcare:
+    image: pgvector/pgvector:pg16
+    container_name: postgres_healthcare
+    environment:
+      - POSTGRES_USER=healthcare_user
+      - POSTGRES_PASSWORD=healthcare_pass
+      - POSTGRES_DB=healthcare_db
+    volumes:
+      - postgres_healthcare_data:/var/lib/postgresql/data
+    ports:
+      - "5438:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+
+  marketing-agent:
+    build:
+      context: ./Agents/marketing-agent
+      dockerfile: Dockerfile
+    container_name: marketing-agent
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/marketing-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - POSTGRES_URL=postgresql://marketing_user:marketing_pass@postgres_marketing:5432/marketing_db
+    depends_on:
+      - rabbitmq
+      - postgres_marketing
+    restart: unless-stopped
+    networks:
+      - agent-network
+
+  postgres_marketing:
+    image: pgvector/pgvector:pg16
+    container_name: postgres_marketing
+    environment:
+      - POSTGRES_USER=marketing_user
+      - POSTGRES_PASSWORD=marketing_pass
+      - POSTGRES_DB=marketing_db
+    volumes:
+      - postgres_marketing_data:/var/lib/postgresql/data
+    ports:
+      - "5439:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+
+  realestate-agent:
+    build:
+      context: ./Agents/realestate-agent
+      dockerfile: Dockerfile
+    container_name: realestate-agent
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/realestate-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - POSTGRES_URL=postgresql://realestate_user:realestate_pass@postgres_realestate:5432/realestate_db
+    depends_on:
+      - rabbitmq
+      - postgres_realestate
+    restart: unless-stopped
+    networks:
+      - agent-network
+
+  postgres_realestate:
+    image: pgvector/pgvector:pg16
+    container_name: postgres_realestate
+    environment:
+      - POSTGRES_USER=realestate_user
+      - POSTGRES_PASSWORD=realestate_pass
+      - POSTGRES_DB=realestate_db
+    volumes:
+      - postgres_realestate_data:/var/lib/postgresql/data
+    ports:
+      - "5440:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+
+  software-agent:
+    build:
+      context: ./Agents/software-agent
+      dockerfile: Dockerfile
+    container_name: software-agent
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/software-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - POSTGRES_URL=postgresql://software_user:software_pass@postgres_software:5432/software_db
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GITLAB_TOKEN=${GITLAB_TOKEN}
+      - GITLAB_URL=${GITLAB_URL}
+      - JIRA_URL=${JIRA_URL}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN}
+      - JIRA_PROJECT_KEY=${JIRA_PROJECT_KEY}
+      - CONFLUENCE_URL=${CONFLUENCE_URL}
+      - CONFLUENCE_API_TOKEN=${CONFLUENCE_API_TOKEN}
+      - CONFLUENCE_SPACE_KEY=${CONFLUENCE_SPACE_KEY}
+      - SONARQUBE_URL=${SONARQUBE_URL}
+      - SONARQUBE_TOKEN=${SONARQUBE_TOKEN}
+      - VERACODE_API_ID=${VERACODE_API_ID}
+      - VERACODE_API_KEY=${VERACODE_API_KEY}
+      - CHECKMARX_URL=${CHECKMARX_URL}
+      - CHECKMARX_TOKEN=${CHECKMARX_TOKEN}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL}
+    depends_on:
+      - rabbitmq
+      - postgres_software
+    restart: unless-stopped
+    networks:
+      - agent-network
+
+  postgres_software:
+    image: pgvector/pgvector:pg16
+    container_name: postgres_software
+    environment:
+      - POSTGRES_USER=software_user
+      - POSTGRES_PASSWORD=software_pass
+      - POSTGRES_DB=software_db
+    volumes:
+      - postgres_software_data:/var/lib/postgresql/data
+    ports:
+      - "5441:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - agent-network
+
+networks:
+  agent-network:
+    driver: bridge
+
+volumes:
+  rabbitmq_data:
+  postgres_model_data:
+  postgres_finance_data:
+  postgres_education_data:
+  postgres_hr_data:
+  postgres_healthcare_data:
+  postgres_marketing_data:
+  postgres_realestate_data:
+  postgres_software_data:

@@ -1,0 +1,22 @@
+{
+  "categories": [
+    {
+      "id": "finance",
+      "name": "Finance",
+      "description": "Financial services agents for risk assessment, investment analysis, fraud detection, compliance, accounting, treasury, ALM operations, and CSRD reporting.",
+      "agentTypes": ["finance", "csrd"]
+    },
+    {
+      "id": "software",
+      "name": "Software Development",
+      "description": "Software development agents for code quality, DevOps, testing, security, documentation, and project management.",
+      "agentTypes": ["software"]
+    },
+    {
+      "id": "education",
+      "name": "Education",
+      "description": "Educational agents for learning support, curriculum development, academic tracking, communication, and administrative tasks.",
+      "agentTypes": ["education"]
+    }
+  ]
+}

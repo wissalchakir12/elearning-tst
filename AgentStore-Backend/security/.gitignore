@@ -1,0 +1,6 @@
+# Don't commit sensitive data
+*.pem
+*.key
+*.crt
+.env
+secrets/

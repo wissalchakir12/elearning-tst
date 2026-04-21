@@ -1,0 +1,119 @@
+{
+  "assets": [
+    {
+      "type": "Cash & Cash Equivalents",
+      "amount": 5000000,
+      "maturity": "0-1M",
+      "rate": 0.01,
+      "maturity_years": 0.08
+    },
+    {
+      "type": "Short-term Loans",
+      "amount": 15000000,
+      "maturity": "1-3M",
+      "rate": 0.045,
+      "maturity_years": 0.25
+    },
+    {
+      "type": "Corporate Bonds",
+      "amount": 20000000,
+      "maturity": "3-6M",
+      "rate": 0.05,
+      "maturity_years": 0.5
+    },
+    {
+      "type": "Commercial Mortgages",
+      "amount": 30000000,
+      "maturity": "6-12M",
+      "rate": 0.055,
+      "maturity_years": 1
+    },
+    {
+      "type": "Fixed Rate Loans",
+      "amount": 40000000,
+      "maturity": "1-2Y",
+      "rate": 0.06,
+      "maturity_years": 1.5
+    },
+    {
+      "type": "Medium Term Bonds",
+      "amount": 50000000,
+      "maturity": "2-5Y",
+      "rate": 0.065,
+      "maturity_years": 3.5
+    },
+    {
+      "type": "Long Term Investments",
+      "amount": 60000000,
+      "maturity": "5Y+",
+      "rate": 0.07,
+      "maturity_years": 10
+    }
+  ],
+  "liabilities": [
+    {
+      "type": "Demand Deposits",
+      "amount": 30000000,
+      "maturity": "0-1M",
+      "rate": 0.005,
+      "maturity_years": 0.08
+    },
+    {
+      "type": "Short-term Borrowings",
+      "amount": 25000000,
+      "maturity": "1-3M",
+      "rate": 0.03,
+      "maturity_years": 0.25
+    },
+    {
+      "type": "Time Deposits",
+      "amount": 20000000,
+      "maturity": "3-6M",
+      "rate": 0.035,
+      "maturity_years": 0.5
+    },
+    {
+      "type": "Certificates of Deposit",
+      "amount": 30000000,
+      "maturity": "6-12M",
+      "rate": 0.04,
+      "maturity_years": 1
+    },
+    {
+      "type": "Medium Term Notes",
+      "amount": 35000000,
+      "maturity": "1-2Y",
+      "rate": 0.045,
+      "maturity_years": 1.5
+    },
+    {
+      "type": "Senior Debt",
+      "amount": 40000000,
+      "maturity": "2-5Y",
+      "rate": 0.05,
+      "maturity_years": 3.5
+    },
+    {
+      "type": "Subordinated Debt",
+      "amount": 25000000,
+      "maturity": "5Y+",
+      "rate": 0.06,
+      "maturity_years": 7
+    }
+  ],
+  "institution_info": {
+    "name": "Test Financial Institution",
+    "reporting_date": "2026-03-01",
+    "base_currency": "EUR",
+    "total_assets": 220000000,
+    "total_liabilities": 205000000,
+    "equity": 15000000
+  },
+  "risk_parameters": {
+    "liquidity_coverage_ratio": 1.25,
+    "net_stable_funding_ratio": 1.10,
+    "capital_adequacy_ratio": 0.14,
+    "tier1_capital": 12000000,
+    "regulatory_minimum": 0.08
+  }
+}

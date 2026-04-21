@@ -1,0 +1,52 @@
+{
+  "categories": [
+    {
+      "id": "finance",
+      "name": "Finance",
+      "description": "Financial services agents for risk assessment, investment analysis, fraud detection, compliance, accounting, treasury, ALM operations, and CSRD reporting.",
+      "agentTypes": ["finance"]
+    },
+    {
+      "id": "model",
+      "name": "Model & Templates",
+      "description": "Template agents and models for building new agent services. Use these as starting points for custom agent development.",
+      "agentTypes": ["model"]
+    },
+    {
+      "id": "education",
+      "name": "Education",
+      "description": "Educational tutoring and learning assistance agents. Provides personalized tutoring, explanations, and quiz generation for various subjects.",
+      "agentTypes": ["education"]
+    },
+    {
+      "id": "hr",
+      "name": "Human Resources",
+      "description": "HR and recruitment agents for candidate screening, employee relations, and workforce management.",
+      "agentTypes": ["hr"]
+    },
+    {
+      "id": "healthcare",
+      "name": "Healthcare",
+      "description": "Healthcare and wellness agents providing medical information, symptom analysis, and wellness coaching.",
+      "agentTypes": ["healthcare"]
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "description": "Marketing and content creation agents for copywriting, campaign strategy, and brand development.",
+      "agentTypes": ["marketing"]
+    },
+    {
+      "id": "realestate",
+      "name": "Real Estate",
+      "description": "Real estate agents for property search, evaluation, and investment analysis.",
+      "agentTypes": ["realestate"]
+    },
+    {
+      "id": "software",
+      "name": "Software Development",
+      "description": "Software development agents for code quality, DevOps, testing, security, documentation, and project management.",
+      "agentTypes": ["software"]
+    }
+  ]
+}

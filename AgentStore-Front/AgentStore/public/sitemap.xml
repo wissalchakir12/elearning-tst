@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+
+  <!-- Homepage -->
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- Use Cases -->
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/use-cases</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Agents -->
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Contact -->
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/contact</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Blog -->
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/blog</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Agent Categories -->
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/category/finance</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/category/model</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Individual Agents -->
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/asset-liability-management-team</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/liquidity-interest-rate-risk-assessor</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/liquidity-operations-manager</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/profitability-optimizer</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/risk-model-builder</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/solvency-capital-strategist</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/treasury-alm-risk-controller</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/example</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/rag</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/agents/learning</loc>
+    <lastmod>2026-03-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+</urlset>

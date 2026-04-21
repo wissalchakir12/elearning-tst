@@ -1,0 +1,69 @@
+{
+  "scenario": "Liquidity Crisis Scenario",
+  "description": "Testing liquidity stress scenario with negative gaps in short-term buckets",
+  "assets": [
+    {
+      "type": "Cash",
+      "amount": 2000000,
+      "maturity": "0-1M",
+      "rate": 0.01,
+      "maturity_years": 0.08
+    },
+    {
+      "type": "Short-term Securities",
+      "amount": 5000000,
+      "maturity": "1-3M",
+      "rate": 0.04,
+      "maturity_years": 0.25
+    },
+    {
+      "type": "Long-term Loans",
+      "amount": 80000000,
+      "maturity": "2-5Y",
+      "rate": 0.065,
+      "maturity_years": 3
+    },
+    {
+      "type": "Mortgage Portfolio",
+      "amount": 100000000,
+      "maturity": "5Y+",
+      "rate": 0.07,
+      "maturity_years": 15
+    }
+  ],
+  "liabilities": [
+    {
+      "type": "Demand Deposits (Flight Risk)",
+      "amount": 40000000,
+      "maturity": "0-1M",
+      "rate": 0.005,
+      "maturity_years": 0.08
+    },
+    {
+      "type": "Maturing CDs",
+      "amount": 30000000,
+      "maturity": "1-3M",
+      "rate": 0.035,
+      "maturity_years": 0.25
+    },
+    {
+      "type": "Short-term Debt",
+      "amount": 20000000,
+      "maturity": "3-6M",
+      "rate": 0.04,
+      "maturity_years": 0.5
+    },
+    {
+      "type": "Long-term Debt",
+      "amount": 50000000,
+      "maturity": "2-5Y",
+      "rate": 0.055,
+      "maturity_years": 3
+    }
+  ],
+  "stress_factors": {
+    "deposit_withdrawal_rate": 0.30,
+    "market_freeze_duration_days": 30,
+    "available_credit_lines": 5000000
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "scenario": "Capital Adequacy & Solvency Analysis",
+  "description": "Testing capital requirements and solvency ratios under various risk scenarios",
+  "regulatory_framework": "Basel III / Solvency II",
+  "reporting_date": "2026-Q1",
+  "capital_components": {
+    "tier1_capital": {
+      "common_equity": 12000000,
+      "retained_earnings": 3000000,
+      "disclosed_reserves": 2000000,
+      "total": 17000000
+    },
+    "tier2_capital": {
+      "subordinated_debt": 5000000,
+      "hybrid_instruments": 3000000,
+      "total": 8000000
+    },
+    "total_capital": 25000000
+  },
+  "risk_weighted_assets": {
+    "credit_risk": {
+      "corporate_exposures": 80000000,
+      "retail_exposures": 40000000,
+      "sovereign_exposures": 10000000,
+      "total_rwa": 130000000
+    },
+    "market_risk": {
+      "interest_rate_risk": 15000000,
+      "equity_risk": 5000000,
+      "fx_risk": 8000000,
+      "total_rwa": 28000000
+    },
+    "operational_risk": {
+      "total_rwa": 20000000
+    },
+    "total_rwa": 178000000
+  },
+  "solvency_ratios": {
+    "cet1_ratio": 0.0955,
+    "tier1_ratio": 0.0955,
+    "total_capital_ratio": 0.1404,
+    "leverage_ratio": 0.08
+  },
+  "regulatory_requirements": {
+    "minimum_cet1": 0.045,
+    "minimum_tier1": 0.06,
+    "minimum_total_capital": 0.08,
+    "capital_conservation_buffer": 0.025,
+    "countercyclical_buffer": 0.01,
+    "total_required": 0.115
+  },
+  "stress_scenarios": [
+    {
+      "name": "baseline",
+      "credit_loss_rate": 0.01,
+      "market_shock": 0,
+      "operational_loss": 500000
+    },
+    {
+      "name": "moderate_stress",
+      "credit_loss_rate": 0.03,
+      "market_shock": 0.15,
+      "operational_loss": 1500000
+    },
+    {
+      "name": "severe_stress",
+      "credit_loss_rate": 0.07,
+      "market_shock": 0.30,
+      "operational_loss": 3000000
+    }
+  ],
+  "assets": [
+    {
+      "category": "Corporate Loans",
+      "amount": 80000000,
+      "maturity": "2-5Y",
+      "rate": 0.06,
+      "maturity_years": 3,
+      "risk_weight": 0.75
+    },
+    {
+      "category": "Retail Mortgages",
+      "amount": 100000000,
+      "maturity": "5Y+",
+      "rate": 0.045,
+      "maturity_years": 15,
+      "risk_weight": 0.35
+    },
+    {
+      "category": "Government Bonds",
+      "amount": 40000000,
+      "maturity": "2-5Y",
+      "rate": 0.03,
+      "maturity_years": 3,
+      "risk_weight": 0.0
+    }
+  ],
+  "liabilities": [
+    {
+      "category": "Customer Deposits",
+      "amount": 150000000,
+      "maturity": "0-1M",
+      "rate": 0.015,
+      "maturity_years": 0.08
+    },
+    {
+      "category": "Institutional Funding",
+      "amount": 50000000,
+      "maturity": "1-2Y",
+      "rate": 0.04,
+      "maturity_years": 1.5
+    },
+    {
+      "category": "Subordinated Debt",
+      "amount": 20000000,
+      "maturity": "5Y+",
+      "rate": 0.055,
+      "maturity_years": 7
+    }
+  ]
+}

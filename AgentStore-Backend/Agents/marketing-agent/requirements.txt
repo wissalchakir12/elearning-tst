@@ -1,0 +1,8 @@
+# Shared framework (mounted at runtime)
+-e /app/shared
+
+# Python environment
+python-dotenv>=1.0.0
+
+# Embeddings (optional - defaults to sentence-transformers if EMBEDDER_TYPE not set)
+sentence-transformers>=2.2.0

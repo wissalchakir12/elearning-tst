@@ -1,0 +1,423 @@
+# Example GraphQL Queries and Mutations for Talent Performers Gateway
+
+# ====================================================
+# QUERIES
+# ====================================================
+
+# ----------------------------------------------------
+# 1. List All Agents (grouped by type)
+# ----------------------------------------------------
+query ListAllAgents {
+  listAllAgents {
+    csrd {
+      id
+      name
+      description
+      role
+      short_desc
+      what_they_do
+      capabilities
+    }
+    finance {
+      id
+      name
+      description
+      module
+      moduleId
+      capabilities
+      tools
+    }
+    softdev {
+      id
+      name
+      description
+      module
+      moduleId
+      capabilities
+      tools
+    }
+  }
+}
+
+# ----------------------------------------------------
+# 2. List Agents by Type
+# ----------------------------------------------------
+
+# List CSRD agents only
+query ListCSRDAgents {
+  listAgents(agentType: "csrd") {
+    id
+    name
+    description
+    role
+    short_desc
+    what_they_do
+    capabilities
+  }
+}
+
+# List Finance agents only
+query ListFinanceAgents {
+  listAgents(agentType: "finance") {
+    id
+    name
+    description
+    module
+    moduleId
+    capabilities
+    tools
+  }
+}
+
+# List SoftDev agents only
+query ListSoftDevAgents {
+  listAgents(agentType: "softdev") {
+    id
+    name
+    description
+    module
+    moduleId
+    capabilities
+    tools
+  }
+}
+
+# List agents for specific Finance module
+query ListFinanceReportingAgents {
+  listAgents(agentType: "finance", moduleId: "reporting") {
+    id
+    name
+    description
+    module
+    capabilities
+  }
+}
+
+# ----------------------------------------------------
+# 3. List Modules
+# ----------------------------------------------------
+
+# List all Finance modules
+query ListFinanceModules {
+  listModules(agentType: "finance") {
+    id
+    name
+    agentCount
+    active
+  }
+}
+
+# List all SoftDev modules
+query ListSoftDevModules {
+  listModules(agentType: "softdev") {
+    id
+    name
+    agentCount
+    active
+  }
+}
+
+# ----------------------------------------------------
+# 4. Ping Agents
+# ----------------------------------------------------
+
+query PingCSRD {
+  ping(agentType: "csrd")
+}
+
+query PingFinance {
+  ping(agentType: "finance")
+}
+
+query PingSoftDev {
+  ping(agentType: "softdev")
+}
+
+# ====================================================
+# MUTATIONS
+# ====================================================
+
+# ----------------------------------------------------
+# 5. Chat with CSRD Agents
+# ----------------------------------------------------
+
+# Chat with Framework Analysis agent
+mutation ChatCSRDFramework {
+  chatWithAgent(
+    input: {
+      agentType: "csrd"
+      agentId: "framework_analysis"
+      message: "Perform a CSRD gap analysis for our sustainability reporting."
+    }
+  ) {
+    agentId
+    agentName
+    response
+    timestamp
+  }
+}
+
+# Chat with Continuous Monitoring agent
+mutation ChatCSRDMonitoring {
+  chatWithAgent(
+    input: {
+      agentType: "csrd"
+      agentId: "continuous_monitoring"
+      message: "What are the latest ESRS updates we need to be aware of?"
+    }
+  ) {
+    agentId
+    agentName
+    response
+    timestamp
+  }
+}
+
+# Chat with Producing Compliant Reports agent
+mutation ChatCSRDReports {
+  chatWithAgent(
+    input: {
+      agentType: "csrd"
+      agentId: "producing_compliant_reports"
+      message: "Generate a CSRD-compliant sustainability report outline."
+      context: "{\"reportYear\": 2026, \"sector\": \"banking\"}"
+    }
+  ) {
+    agentId
+    agentName
+    response
+    timestamp
+    context
+  }
+}
+
+# ----------------------------------------------------
+# 6. Chat with Finance Modules
+# ----------------------------------------------------
+
+# Chat with Reporting Module
+mutation ChatFinanceReporting {
+  chatWithAgent(
+    input: {
+      agentType: "finance"
+      moduleId: "reporting"
+      message: "Help prepare month-end consolidation for our subsidiaries."
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+  }
+}
+
+# Chat with Tax Module
+mutation ChatFinanceTax {
+  chatWithAgent(
+    input: {
+      agentType: "finance"
+      moduleId: "tax"
+      message: "Analyze tax optimization strategies for our corporate structure."
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+  }
+}
+
+# Chat with Treasury Module
+mutation ChatFinanceTreasury {
+  chatWithAgent(
+    input: {
+      agentType: "finance"
+      moduleId: "treasury"
+      message: "Evaluate our cash flow management and liquidity position."
+      context: "{\"quarter\": \"Q1\", \"currency\": \"EUR\"}"
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+    context
+  }
+}
+
+# Chat with ALM Module
+mutation ChatFinanceALM {
+  chatWithAgent(
+    input: {
+      agentType: "finance"
+      moduleId: "alm"
+      message: "Assess our interest rate risk exposure."
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+  }
+}
+
+# ----------------------------------------------------
+# 7. Chat with Software Development Modules
+# ----------------------------------------------------
+
+# Chat with Code Quality Module
+mutation ChatSoftDevCodeQuality {
+  chatWithAgent(
+    input: {
+      agentType: "softdev"
+      moduleId: "code-quality"
+      message: "Review the code changes in the latest PR and provide feedback."
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+  }
+}
+
+# Chat with Project Management Module
+mutation ChatSoftDevProjectManagement {
+  chatWithAgent(
+    input: {
+      agentType: "softdev"
+      moduleId: "project-management"
+      message: "Analyze our sprint velocity and suggest improvements."
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+  }
+}
+
+# Chat with DevOps Module
+mutation ChatSoftDevDevOps {
+  chatWithAgent(
+    input: {
+      agentType: "softdev"
+      moduleId: "devops"
+      message: "Review our CI/CD pipeline configuration and suggest optimizations."
+      context: "{\"repo\": \"main-app\", \"branch\": \"develop\"}"
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+    context
+  }
+}
+
+# Chat with Security Module
+mutation ChatSoftDevSecurity {
+  chatWithAgent(
+    input: {
+      agentType: "softdev"
+      moduleId: "security"
+      message: "Perform a security scan on our codebase and report vulnerabilities."
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+  }
+}
+
+# Chat with Testing Module
+mutation ChatSoftDevTesting {
+  chatWithAgent(
+    input: {
+      agentType: "softdev"
+      moduleId: "testing"
+      message: "Analyze our test coverage and suggest additional test cases."
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+  }
+}
+
+# Chat with Documentation Module
+mutation ChatSoftDevDocs {
+  chatWithAgent(
+    input: {
+      agentType: "softdev"
+      moduleId: "documentation"
+      message: "Generate API documentation from our OpenAPI spec."
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+  }
+}
+
+# ====================================================
+# COMPLEX QUERIES WITH VARIABLES
+# ====================================================
+
+# ----------------------------------------------------
+# 8. Dynamic Agent Chat (with variables)
+# ----------------------------------------------------
+
+mutation ChatWithAgentDynamic($agentType: String!, $message: String!, $agentId: String, $moduleId: String, $context: String) {
+  chatWithAgent(
+    input: {
+      agentType: $agentType
+      message: $message
+      agentId: $agentId
+      moduleId: $moduleId
+      context: $context
+    }
+  ) {
+    agentId
+    agentName
+    module
+    response
+    timestamp
+    context
+  }
+}
+
+# Example variables for CSRD:
+# {
+#   "agentType": "csrd",
+#   "agentId": "framework_analysis",
+#   "message": "Help us understand ESRS E1 climate change requirements."
+# }
+
+# Example variables for Finance:
+# {
+#   "agentType": "finance",
+#   "moduleId": "accounting",
+#   "message": "Review our month-end journal entries for compliance."
+# }
+
+# Example variables for SoftDev:
+# {
+#   "agentType": "softdev",
+#   "moduleId": "code-quality",
+#   "message": "Analyze this diff and provide code review feedback.",
+#   "context": "{\"prNumber\": 123, \"repo\": \"main-backend\"}"
+# }

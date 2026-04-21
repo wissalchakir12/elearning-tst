@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  agentstore-frontend-static:
+    build:
+      context: .
+      dockerfile: Dockerfile.static
+      args:
+        NEXT_PUBLIC_GRAPHQL_URL: ${NEXT_PUBLIC_GRAPHQL_URL:-http://localhost:4000/graphql}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+    container_name: agentstore-frontend
+    network_mode: host
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped

@@ -1,0 +1,80 @@
+# Secure docker-compose configuration
+# Add these security settings to your docker-compose.yml
+
+version: '3.8'
+
+# Example secure service configuration
+services:
+  example-service:
+    image: your-image:latest
+    
+    # Security options
+    security_opt:
+      - no-new-privileges:true  # Prevent privilege escalation
+      - apparmor:docker-default
+    
+    # Read-only root filesystem (mount specific dirs as writable)
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+    
+    # Drop all capabilities, add only what's needed
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE  # Only if binding to port <1024
+    
+    # Resource limits (prevent resource exhaustion)
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    
+    # Ulimits (prevent file descriptor exhaustion)
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Network isolation
+    networks:
+      - internal
+    
+    # User (don't run as root)
+    user: "1000:1000"
+    
+    # Environment
+    environment:
+      - NODE_ENV=production
+      - NO_UPDATE_NOTIFIER=true
+      - NODE_OPTIONS=--max-old-space-size=1536
+
+networks:
+  internal:
+    driver: bridge
+    internal: false  # Set to true if service doesn't need internet
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.20.0.0/16

@@ -1,0 +1,19 @@
+# *
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://talentperformers-agentstore.s3-website.eu-north-1.amazonaws.com/sitemap.xml
+
+# Disallow admin and internal directories
+Disallow: /api/
+Disallow: /_next/
+Disallow: /admin/
+
+# Allow search engines to crawl all public pages
+Allow: /
+Allow: /agents
+Allow: /agents/*
+Allow: /use-cases
+Allow: /contact
+Allow: /blog

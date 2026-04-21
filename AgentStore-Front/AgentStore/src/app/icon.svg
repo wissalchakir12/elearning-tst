@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- T vert foncé -->
+  <path
+    d="M2 14h16v5h-5.5v24h-5V19H2z"
+    fill="#0F4F46"
+  />
+  <!-- P vert clair -->
+  <path
+    d="M22 14h14c7 0 12 4.2 12 10.5S43 35 36 35h-7v7h-7V14Zm7 4.5v12h6.5c3.8 0 6-2.1 6-5.25 0-3.1-2.2-5.25-6-5.25H29Z"
+    fill="#34D399"
+  />
+</svg>

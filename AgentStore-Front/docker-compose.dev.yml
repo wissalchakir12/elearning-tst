@@ -1,0 +1,76 @@
+version: '3.8'
+
+# DEVELOPMENT ENVIRONMENT - Frontend
+# Hot-reload enabled with development mode
+
+services:
+  # ============================================
+  # FRONTEND - Next.js Application (Dev Mode with Hot-Reload)
+  # ============================================
+  frontend:
+    build:
+      context: ./AgentStore
+      dockerfile: Dockerfile.dev
+    container_name: frontend-dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount source code for hot-reload
+      - ./AgentStore/src:/app/src
+      - ./AgentStore/public:/app/public
+      # Don't mount config files to avoid restart loops
+      # Exclude node_modules and .next from volume mount
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - NEXT_TELEMETRY_DISABLED=1
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      # Use gateway-dev container name (same network)
+      - NEXT_PUBLIC_API_URL=http://localhost:4000/api
+      - NEXT_PUBLIC_GRAPHQL_URL=http://localhost:4000/graphql
+      # Internal URLs use container name for SSR
+      - INTERNAL_API_URL=http://gateway-dev:4000/api
+      - INTERNAL_GRAPHQL_URL=http://gateway-dev:4000/graphql
+    networks:
+      - frontend-network
+    depends_on:
+      - gateway-proxy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+  
+  # ============================================
+  # GATEWAY PROXY - Make gateway accessible from frontend
+  # ============================================
+  gateway-proxy:
+    image: alpine/socat
+    container_name: gateway-proxy-dev
+    command: "TCP-LISTEN:4000,fork,reuseaddr TCP:gateway-dev:4000"
+    networks:
+      - frontend-network
+    depends_on:
+      - backend-network-connector
+  
+  # Dummy service to ensure backend network is connected
+  backend-network-connector:
+    image: alpine
+    container_name: backend-connector
+    command: "echo 'Connecting networks'"
+    networks:
+      frontend-network: {}
+      backend-network:
+        aliases:
+          - gateway-dev
+
+networks:
+  frontend-network:
+    driver: bridge
+  backend-network:
+    external: true
+    name: backend_agent-network

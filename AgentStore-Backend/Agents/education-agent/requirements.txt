@@ -1,0 +1,15 @@
+# Shared framework (mounted at runtime)
+-e /app/shared
+
+# Python environment
+python-dotenv>=1.0.0
+
+# Embeddings (optional - defaults to sentence-transformers if EMBEDDER_TYPE not set)
+sentence-transformers>=2.2.0
+
+pypdf>=4.0.0
+python-docx>=1.1.0
+python-pptx>=0.6.23
+xlrd>=2.0.1
+openpyxl>=3.1.2
+ddgs>=1.7.2

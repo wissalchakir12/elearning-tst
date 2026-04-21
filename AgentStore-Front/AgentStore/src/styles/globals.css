@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --spacing: 0.25rem;
+  --top: 30%;
+  --right: 54%;
+  --primary: 152 62% 56%;
+  --primary-foreground: 0 0% 10%;
+}
+
+@layer utilities {
+  .transform-3d {
+    transform-style: preserve-3d;
+  }
+
+  .rotate-x-55 {
+    --tw-rotate-x: 55deg;
+    transform: rotateX(var(--tw-rotate-x));
+  }
+
+  .rotate-y-0 {
+    --tw-rotate-y: 0deg;
+    transform: rotateY(var(--tw-rotate-y));
+  }
+
+  .-rotate-z-45 {
+    --tw-rotate-z: -45deg;
+    transform: rotateZ(var(--tw-rotate-z));
+  }
+
+  .size-430 {
+    width: 430px;
+    height: 430px;
+  }
+
+  .size-full {
+    width: 100%;
+    height: 100%;
+  }
+
+  .top-\[--top\,30\%\] {
+    top: var(--top, 30%);
+  }
+
+  .right-\[--right\,54\%\] {
+    right: var(--right, 54%);
+  }
+
+  /* Animation properties */
+  @property --tw-rotate-x {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  @property --tw-rotate-y {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  @property --tw-rotate-z {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+} 

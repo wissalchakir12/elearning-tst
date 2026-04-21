@@ -1,0 +1,397 @@
+version: '3.8'
+
+# DEVELOPMENT ENVIRONMENT
+# Based on docker-compose-consolidated.yml (production)
+# Optimized for local development with hot-reload
+
+services:
+  # ============================================
+  # Single PostgreSQL container for all databases
+  # ============================================
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: postgres-unified-dev
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin123
+      - POSTGRES_DB=postgres
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - agent-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: >
+      postgres
+      -c shared_preload_libraries=vector
+      -c max_connections=200
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
+    networks:
+      - agent-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # RabbitMQ Message Broker
+  # ============================================
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-dev
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123
+    volumes:
+      - rabbitmq_dev_data:/var/lib/rabbitmq
+    networks:
+      - agent-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # GATEWAY - GraphQL API for Frontend
+  # ============================================
+  gateway:
+    build:
+      context: ./Gateway
+      dockerfile: Dockerfile
+    container_name: gateway-dev
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./Gateway/src:/app/src
+      - ./Gateway/agentstore.json:/app/agentstore.json
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - DATABASE_URL=postgresql://admin:admin123@postgres:5432/lms_talent_performer
+      - REDIS_URL=redis://redis:6379
+      - SESSION_SECRET=${SESSION_SECRET:-dev-session-secret-change-me}
+      - SESSION_COOKIE_NAME=${SESSION_COOKIE_NAME:-tp.sid}
+      - FRONTEND_ORIGIN=${FRONTEND_ORIGIN:-http://localhost:3001}
+      - SESSION_CROSS_SITE=${SESSION_CROSS_SITE:-0}
+      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
+      - R2_BUCKET_NAME=${R2_BUCKET_NAME}
+      - R2_ENDPOINT=${R2_ENDPOINT}
+      - R2_REGION=${R2_REGION:-auto}
+      - R2_PRESIGNED_URL_TTL_SECONDS=${R2_PRESIGNED_URL_TTL_SECONDS:-600}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+      - frontend-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --post-data='{\"query\":\"{__typename}\"}' --header='Content-Type:application/json' http://localhost:4000/graphql | grep -q __typename || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ============================================
+  # AGENT SERVICES (with hot-reload via volumes)
+  # ============================================
+  
+  model-agent:
+    build:
+      context: ./Agents/model-agent
+      dockerfile: Dockerfile
+    container_name: model-agent-dev
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/model-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - USE_VECTOR_DB=${USE_VECTOR_DB:-1}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://admin:admin123@postgres:5432/model_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+    command: python -u main.py
+
+  finance-agent:
+    build:
+      context: ./Agents/finance-agent
+      dockerfile: Dockerfile
+    container_name: finance-agent-dev
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/finance-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - EXA_API_KEY=${EXA_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - USE_VECTOR_DB=${USE_VECTOR_DB:-1}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://admin:admin123@postgres:5432/finance_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+    command: python -u main.py
+
+  education-agent:
+    build:
+      context: ./Agents/education-agent
+      dockerfile: Dockerfile
+    container_name: education-agent-dev
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/education-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - USE_VECTOR_DB=${USE_VECTOR_DB:-1}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://admin:admin123@postgres:5432/education_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+    command: python -u main.py
+
+  hr-agent:
+    build:
+      context: ./Agents/hr-agent
+      dockerfile: Dockerfile
+    container_name: hr-agent-dev
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/hr-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - USE_VECTOR_DB=${USE_VECTOR_DB:-1}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://admin:admin123@postgres:5432/hr_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+    command: python -u main.py
+
+  healthcare-agent:
+    build:
+      context: ./Agents/healthcare-agent
+      dockerfile: Dockerfile
+    container_name: healthcare-agent-dev
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/healthcare-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - USE_VECTOR_DB=${USE_VECTOR_DB:-1}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://admin:admin123@postgres:5432/healthcare_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+    command: python -u main.py
+
+  marketing-agent:
+    build:
+      context: ./Agents/marketing-agent
+      dockerfile: Dockerfile
+    container_name: marketing-agent-dev
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/marketing-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - USE_VECTOR_DB=${USE_VECTOR_DB:-1}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://admin:admin123@postgres:5432/marketing_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+    command: python -u main.py
+
+  realestate-agent:
+    build:
+      context: ./Agents/realestate-agent
+      dockerfile: Dockerfile
+    container_name: realestate-agent-dev
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/realestate-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - USE_VECTOR_DB=${USE_VECTOR_DB:-1}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://admin:admin123@postgres:5432/realestate_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+    command: python -u main.py
+
+  software-agent:
+    build:
+      context: ./Agents/software-agent
+      dockerfile: Dockerfile
+    container_name: software-agent-dev
+    volumes:
+      - ./Shared:/app/shared:ro
+      - ./Agents/software-agent:/app
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - EMBEDDER_TYPE=${EMBEDDER_TYPE:-sentence-transformer}
+      - USE_VECTOR_DB=${USE_VECTOR_DB:-1}
+      - PGVECTOR_DB_URL=postgresql+psycopg2://admin:admin123@postgres:5432/software_db
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GITLAB_TOKEN=${GITLAB_TOKEN}
+      - GITLAB_URL=${GITLAB_URL}
+      - JIRA_URL=${JIRA_URL}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN}
+      - JIRA_PROJECT_KEY=${JIRA_PROJECT_KEY}
+      - CONFLUENCE_URL=${CONFLUENCE_URL}
+      - CONFLUENCE_API_TOKEN=${CONFLUENCE_API_TOKEN}
+      - CONFLUENCE_SPACE_KEY=${CONFLUENCE_SPACE_KEY}
+      - SONARQUBE_URL=${SONARQUBE_URL}
+      - SONARQUBE_TOKEN=${SONARQUBE_TOKEN}
+      - VERACODE_API_ID=${VERACODE_API_ID}
+      - VERACODE_API_KEY=${VERACODE_API_KEY}
+      - CHECKMARX_URL=${CHECKMARX_URL}
+      - CHECKMARX_TOKEN=${CHECKMARX_TOKEN}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agent-network
+    command: python -u main.py
+
+networks:
+  agent-network:
+    driver: bridge
+  frontend-network:
+    external: true
+    name: frontend_frontend-network
+
+volumes:
+  postgres_dev_data:
+  rabbitmq_dev_data:
+  redis_dev_data:

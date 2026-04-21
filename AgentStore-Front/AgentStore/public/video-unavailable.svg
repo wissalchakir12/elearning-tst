@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none" aria-hidden="true">
+  <rect width="640" height="360" rx="12" fill="#f4f4f5"/>
+  <rect x="48" y="56" width="544" height="248" rx="8" fill="#e4e4e7" stroke="#d4d4d8" stroke-width="2"/>
+  <path d="M268 128c0-8.837 7.163-16 16-16h72c8.837 0 16 7.163 16 16v104c0 8.837-7.163 16-16 16h-72c-8.837 0-16-7.163-16-16V128z" fill="#a1a1aa"/>
+  <path d="M300 148l56 32-56 32v-64z" fill="#fafafa" opacity="0.9"/>
+  <circle cx="320" cy="272" r="28" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <path d="M308 272l12 12 24-24" stroke="#b45309" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="320" y="322" text-anchor="middle" fill="#52525b" font-family="system-ui,Segoe UI,sans-serif" font-size="15" font-weight="600">Vidéo indisponible</text>
+</svg>
